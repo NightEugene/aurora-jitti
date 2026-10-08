@@ -1,0 +1,37 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/main.qml</file>
+        <file>assets/icons/cover-video-on.svg</file>
+        <file>assets/icons/cover-video-off.svg</file>
+        <file>sounds/jitsi/ATTRIBUTION.txt</file>
+        <file>sounds/jitsi/LICENSE</file>
+        <file>sounds/jitsi/incomingMessage.wav</file>
+        <file>sounds/jitsi/joined.wav</file>
+        <file>sounds/jitsi/left.wav</file>
+        <file>sounds/jitsi/reactions-applause.wav</file>
+        <file>sounds/jitsi/reactions-boo.wav</file>
+        <file>sounds/jitsi/reactions-crickets.wav</file>
+        <file>sounds/jitsi/reactions-laughter.wav</file>
+        <file>sounds/jitsi/reactions-love.wav</file>
+        <file>sounds/jitsi/reactions-raised-hand.wav</file>
+        <file>sounds/jitsi/reactions-surprise.wav</file>
+        <file>sounds/jitsi/reactions-thumbs-up.wav</file>
+
+        <file>qml/components/ReactionToast.qml</file>
+        <file>qml/components/ReactionIcon.qml</file>
+        <file>assets/reactions/ATTRIBUTION.txt</file>
+        <file>assets/reactions/LICENSE.txt</file>
+        <file>qml/components/Avatar.qml</file>
+        <file>qml/components/CallButton.qml</file>
+        <file>qml/components/CallIcon.qml</file>
+        <file>qml/components/VideoTile.qml</file>
+
+        <file>assets/reactions/like.png</file>
+        <file>assets/reactions/clap.png</file>
+        <file>assets/reactions/laugh.png</file>
+        <file>assets/reactions/surprised.png</file>
+        <file>assets/reactions/boo.png</file>
+        <file>assets/reactions/silence.png</file>
+        <file>assets/reactions/love.png</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,14 @@
+Reaction sound sources (CC0 1.0):
+- "Male Laugh" by cchenail, https://freesound.org/people/cchenail/sounds/611480/
+  Preview: https://freesound.org/data/previews/611/611480_7864610-lq.mp3
+  Trimmed to 4.20–5.50 seconds, mono 44.1 kHz PCM16; highpass 120 Hz,
+  lowpass 6500 Hz, 25 ms fade-in, final 180 ms fade-out.
+- "clap.wav" by Sound1A, https://freesound.org/people/Sound1A/sounds/146353/
+  Preview: https://freesound.org/data/previews/146/146353_2624503-lq.mp3
+  Leading silence removed at -35 dB; first 180 ms retained with an 80 ms fade-out.
+  Four repetitions form the short applause cue.
+Both pages declare Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/
+The trimmed PCM sources are in sounds/sources/; generated outputs have adjusted peaks.
+Other reaction effects are original synthesis (approval pop, surprise swoop,
+descending sad cue, quiet air for silence, two heartbeats with shimmer for love).
+All rendering is reproducible with sounds/generate.py and generate_reactions.py.

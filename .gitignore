@@ -1,0 +1,19 @@
+# Aurora SDK / qmake build outputs
+Makefile
+qmake_variables.default.cache
+*.o
+*.a
+*.so
+/ru.nighteugene.jitsi
+/ru.nighteugene.jitti
+/ru.auroraos.Jitsi
+/moc_*.cpp
+/qrc_*.cpp
+/installroot/
+/BUILD/
+/BUILDROOT/
+/RPMS/
+/SOURCES/
+/SPECS/
+/SRPMS/
+__pycache__/

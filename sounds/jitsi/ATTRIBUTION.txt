@@ -1,0 +1,6 @@
+Original notification and reaction sounds from Jitsi Meet.
+Source: https://github.com/jitsi/jitsi-meet/tree/master/sounds
+Downloaded 2026-10-08. License: Apache-2.0; complete upstream LICENSE is included.
+MP3 reaction sounds converted to mono 44100 Hz PCM16 WAV for Qt QSoundEffect.
+joined.wav, left.wav and incomingMessage.wav retained unchanged.
+Notifications share the call audio role; playback gain is 0.35.

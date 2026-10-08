@@ -1,0 +1,12 @@
+Noto Emoji — Copyright 2013 Google, Inc. All Rights Reserved.
+Source: https://github.com/googlefonts/noto-emoji/tree/v2.047/png/128
+Seven unmodified PNGs: U+1F44D, U+1F44F, U+1F600, U+1F62E, U+1F641,
+U+1F636, U+1F496. Image resources: Apache License 2.0.
+Upstream licensing: https://github.com/googlefonts/noto-emoji/blob/v2.047/README.md
+
+Reaction animation adapted for Qt Quick from Jitsi Meet (Apache License 2.0):
+https://github.com/jitsi/jitsi-meet/blob/master/css/_reactions-menu.scss
+Copyright (c) 2020-present 8x8, Inc.
+Changes: native Qt animations, bounded simultaneous particles, lifecycle cleanup,
+and geometry adapted to the Aurora conference viewport. Retrieved 2026-10-08.
+Full license text is included in LICENSE.txt.

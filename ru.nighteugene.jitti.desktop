@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=jitti
+Name[ru]=Джитти
+Comment=Unofficial client for Jitsi Meet
+Comment[ru]=Неофициальный клиент для Jitsi Meet
+Icon=ru.nighteugene.jitti
+Exec=ru.nighteugene.jitti
+MimeType=x-url-handler/meet.omp.ru;x-url-handler/meet.omp.ru/*;x-url-handler/jitsi.omp.ru;x-url-handler/jitsi.omp.ru/*;
+X-Nemo-Application-Type=silica-qt5
+X-Nemo-Single-Instance=yes
+
+[X-Application]
+Intents=Start;OpenURI
+Permissions=Documents;Internet;Audio;Camera;Microphone;Sensors
+OrganizationName=ru.nighteugene
+ApplicationName=jitti
+
+[X-Aurora-Application]
+IconMode=Crop
