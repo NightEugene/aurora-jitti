@@ -406,7 +406,7 @@ int main(int argc, char *argv[])
     if (qgetenv("AURORA_APP_INSTANCE_ID").isEmpty()) qputenv("AURORA_APP_INSTANCE_ID", "ru.nighteugene.jitti");
     QGuiApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("jitti"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.1.0"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Джитти"));
     QCoreApplication::setOrganizationName(QStringLiteral("ru.nighteugene"));
 
