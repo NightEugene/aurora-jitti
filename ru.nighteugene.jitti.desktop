@@ -8,7 +8,7 @@ Icon=ru.nighteugene.jitti
 Exec=ru.nighteugene.jitti
 X-Nemo-Application-Type=silica-qt5
 X-Nemo-Single-Instance=yes
-MimeType=x-scheme-handler/http;x-scheme-handler/https;
+MimeType=x-url-handler/meet.omp.ru;x-url-handler/meet.omp.ru/*;x-url-handler/jitsi.omp.ru;x-url-handler/jitsi.omp.ru/*;
 
 [X-Application]
 Intents=Start;OpenURI
