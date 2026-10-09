@@ -113,7 +113,7 @@ ApplicationWindow {
                     var participant = participants[i]
                     var tracks = []
                     if (participant.own) {
-                        if (appController.cameraEnabled) tracks.push("local")
+                        if (appController.cameraEnabled || appController.screenSharing) tracks.push("local")
                     } else {
                         var announced = participant.sources || []
                         for (var j = 0; j < announced.length; ++j)
@@ -167,7 +167,7 @@ ApplicationWindow {
                     var participants = appController.participantDetails
                     for (var i=0; i<participants.length; i++) {
                         if (participants[i].id !== selectedParticipant) continue
-                        if (participants[i].own) return appController.cameraEnabled && appController.localVideoFrameNumber > 0 ? "local" : ""
+                        if (participants[i].own) return (appController.cameraEnabled || appController.screenSharing) && appController.localVideoFrameNumber > 0 ? "local" : ""
                         var sources = participants[i].sources || []
                         for (var j=0; j<sources.length; j++)
                             if (appController.remoteVideoSources.indexOf(sources[j]) >= 0) return sources[j]
@@ -176,7 +176,7 @@ ApplicationWindow {
                 }
                 if (appController.remoteVideoSources.indexOf(selectedSource) >= 0) return selectedSource
                 if (appController.remoteVideoSources.length) return appController.remoteVideoSources[0]
-                return appController.cameraEnabled && appController.localVideoFrameNumber > 0 ? "local" : ""
+                return (appController.cameraEnabled || appController.screenSharing) && appController.localVideoFrameNumber > 0 ? "local" : ""
             }
             property string stageName: selectedParticipant.length ? selectedName
                     : stageSource === "local" || stageSource === "" ? appController.savedName
@@ -360,6 +360,12 @@ ApplicationWindow {
                         Aurora.PopupMenu {
                             id: conferenceMenu
                             Aurora.PopupMenuItem { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; text: qsTr("Настройки"); icon.source: "image://theme/icon-m-setting-alt"; onClicked: { conferenceMenu.close(); page.togglePanel("settings") } }
+                            Aurora.PopupMenuItem { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
+                                text: appController.screenSharing ? qsTr("Остановить трансляцию экрана") : qsTr("Транслировать экран")
+                                icon.source: "image://theme/icon-m-device"
+                                enabled: appController.screenControlReady
+                                onClicked: { conferenceMenu.close(); appController.toggleScreenSharing() }
+                            }
                             Aurora.PopupMenuItem { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; text: qsTr("Профиль"); icon.source: "image://theme/icon-m-person"; onClicked: { conferenceMenu.close(); page.togglePanel("profile") } }
                         }
                     }
@@ -747,7 +753,7 @@ ApplicationWindow {
                             visible: !page.tileView && page.stageSource.length > 0
                             source: visible ? "image://jitsi-video/" + page.stageSource + "?seq=" + (page.stageSource === "local" ? appController.localVideoFrameNumber : appController.videoFrameNumber) : ""
                             cache: false; fillMode: Image.PreserveAspectFit
-                            mirror: page.stageSource === "local" && cameraChoice.value.indexOf(qsTr("Фронтальная")) === 0
+                            mirror: page.stageSource === "local" && !appController.screenSharing && cameraChoice.value.indexOf(qsTr("Фронтальная")) === 0
                             PinchArea {
                                 anchors.fill: parent
                                 enabled: true
@@ -776,11 +782,11 @@ ApplicationWindow {
                         Text { id: stageCaption; width: parent.width-24*page.u; anchors.centerIn: parent; text: page.stageName; color: "white"; font.pixelSize: 19*page.u; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter }
                     }
                     VideoTile {
-                        visible: !page.tileView && appController.cameraEnabled && appController.localVideoFrameNumber > 0 && page.stageSource !== "local"
+                        visible: !page.tileView && (appController.cameraEnabled || appController.screenSharing) && appController.localVideoFrameNumber > 0 && page.stageSource !== "local"
                         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 16*page.u
                         width: Math.min(128*page.u, parent.width*0.3); height: width*1.3
                         title: qsTr("Вы"); sourceKey: visible ? "local" : ""; sequence: appController.localVideoFrameNumber
-                        mirrored: cameraChoice.value.indexOf(qsTr("Фронтальная")) === 0
+                        mirrored: !appController.screenSharing && cameraChoice.value.indexOf(qsTr("Фронтальная")) === 0
                         onClicked: {
                             var participants = appController.participantDetails
                             for (var i=0;i<participants.length;i++) if (participants[i].own) page.selectParticipant(participants[i])
@@ -810,7 +816,7 @@ ApplicationWindow {
                                     sequence: sourceKey === "local" ? appController.localVideoFrameNumber : appController.videoFrameNumber
                                     title: modelData.title + (modelData.participant && modelData.participant.own ? qsTr(" · Вы") : "")
                                     avatarUrl: modelData.avatar
-                                    mirrored: sourceKey === "local" && cameraChoice.value.indexOf(qsTr("Фронтальная")) === 0
+                                    mirrored: sourceKey === "local" && !appController.screenSharing && cameraChoice.value.indexOf(qsTr("Фронтальная")) === 0
                                     onClicked: {
                                         if (modelData.source === "local" && modelData.participant) page.selectParticipant(modelData.participant)
                                         else if (modelData.source.length) page.selectVideo(modelData.source)

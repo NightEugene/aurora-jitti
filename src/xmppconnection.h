@@ -32,6 +32,7 @@ public:
     void disconnectFromServer();
     void setMediaEnabled(bool audioEnabled, bool videoEnabled);
     void setCameraOrientation(int degrees);
+    void setScreenSharing(bool enabled);
     QMap<QString, QString> videoNames() const;
     void setPreferredVideoTrack(const QString &track);
     void setCameraId(const QString &id);
@@ -119,6 +120,7 @@ private:
     bool m_sendVideo = false;
     QString m_cameraId;
     bool m_audioEnabled = false;
+    bool m_screenSharing = false;
     bool m_videoEnabled = false;
     int m_cameraOrientation = 0;
     quint64 m_controlRevision = 0;

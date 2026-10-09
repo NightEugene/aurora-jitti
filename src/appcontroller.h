@@ -39,6 +39,8 @@ class AppController final : public QObject
     Q_PROPERTY(bool cameraAvailable READ cameraAvailable NOTIFY mediaControlsChanged)
     Q_PROPERTY(bool microphoneEnabled READ microphoneEnabled NOTIFY mediaControlsChanged)
     Q_PROPERTY(bool cameraEnabled READ cameraEnabled NOTIFY mediaControlsChanged)
+    Q_PROPERTY(bool screenSharing READ screenSharing NOTIFY mediaControlsChanged)
+    Q_PROPERTY(bool screenControlReady READ screenControlReady NOTIFY mediaControlsChanged)
     Q_PROPERTY(bool mediaControlsReady READ mediaControlsReady NOTIFY mediaControlsChanged)
     Q_PROPERTY(bool microphoneControlReady READ microphoneControlReady NOTIFY mediaControlsChanged)
     Q_PROPERTY(bool cameraControlReady READ cameraControlReady NOTIFY mediaControlsChanged)
@@ -97,9 +99,11 @@ public:
     bool cameraAvailable() const { return m_sendVideo; }
     bool microphoneEnabled() const { return m_microphoneEnabled; }
     bool cameraEnabled() const { return m_cameraEnabled; }
+    bool screenSharing() const { return m_screenSharing; }
+    bool screenControlReady() const { return m_inRoom && m_mediaReady && !m_cameraBusy; }
     bool mediaControlsReady() const { return m_mediaReady; }
     bool microphoneControlReady() const { return m_inRoom && !m_microphoneBusy; }
-    bool cameraControlReady() const { return m_inRoom && !m_cameraBusy; }
+    bool cameraControlReady() const { return m_inRoom && !m_cameraBusy && !m_screenSharing; }
     int videoFrameNumber() const { return m_videoFrameNumber; }
     int localVideoFrameNumber() const { return m_localVideoFrameNumber; }
     bool videoRequested() const { return m_receiveVideo; }
@@ -116,6 +120,7 @@ public:
     Q_INVOKABLE void leaveRoom();
     Q_INVOKABLE void toggleMicrophone();
     Q_INVOKABLE void toggleCamera();
+    Q_INVOKABLE void toggleScreenSharing();
     Q_INVOKABLE void setStageVideo(const QString &source) {
         m_xmpp.setPreferredVideoTrack(source.startsWith(QStringLiteral("remote-"))
             ? QString::fromUtf8(QByteArray::fromHex(source.mid(7).toLatin1())) : QString());
@@ -207,6 +212,7 @@ private:
     bool m_cameraBusy = false;
     bool m_desiredMicrophone = false;
     bool m_desiredCamera = false;
+    bool m_screenSharing = false;
     QVariantList m_chatMessages;
     QSet<QString> m_chatIds;
     int m_unreadMessages = 0;

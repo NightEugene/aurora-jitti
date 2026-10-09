@@ -195,6 +195,21 @@ bool RoomProtocolProbe::run()
     room.m_sendAudio = true; room.m_sendVideo = true;
     room.setMediaEnabled(true, true);
     check(room.m_audioEnabled && room.m_videoEnabled && !room.m_audio, "queue microphone and camera before media offer");
+    room.m_receiveVideo = true;
+    room.setScreenSharing(true);
+    QDomDocument desktopPresence;
+    check(desktopPresence.setContent(room.presenceXml(), true), "screen presence is valid XML");
+    const auto desktop = desktopPresence.documentElement();
+    const auto desktopInfo = QJsonDocument::fromJson(desktop.firstChildElement("SourceInfo").text().toUtf8()).object();
+    check(desktop.firstChildElement("videoType").text() == "desktop"
+          && desktopInfo.value("self-v0").toObject().value("videoType").toString() == "desktop"
+          && !desktopInfo.value("self-v0").toObject().value("muted").toBool(), "active desktop source announced to Jitsi");
+    check(desktop.firstChildElement("videomuted").text() == "true"
+          && desktop.firstChildElement("audiomuted").text() == "false", "screen sharing keeps camera muted and microphone active");
+    room.setScreenSharing(false);
+    QDomDocument cameraPresence;
+    check(cameraPresence.setContent(room.presenceXml(), true)
+          && cameraPresence.documentElement().firstChildElement("videoType").text() == "camera", "camera type restored after screen sharing");
     room.setMediaEnabled(false, false);
     check(!room.m_audioEnabled && !room.m_videoEnabled, "queued media choice can be changed");
     room.m_state = XmppConnection::State::RequestingFocus;

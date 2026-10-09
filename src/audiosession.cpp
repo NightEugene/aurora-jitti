@@ -69,7 +69,7 @@ void AudioSession::run()
                            << "camera" << (videoEnabled && applied);
                 emit mediaEnabledChanged(audioEnabled, videoEnabled && applied, revision);
                 if (!applied)
-                    emit stateChanged(QStringLiteral("Не удалось повторно включить камеру."));
+                    emit stateChanged(QStringLiteral("Не удалось включить источник видео."));
                 lock.relock();
             }
         },

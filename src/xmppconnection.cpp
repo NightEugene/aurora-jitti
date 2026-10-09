@@ -88,6 +88,7 @@ void XmppConnection::connectAsGuest(const ServerConfig &config, const QString &r
     m_sendVideo = true;
     m_audioEnabled = sendAudio;
     m_videoEnabled = sendVideo;
+    m_screenSharing = false;
     m_boundJid.clear();
     m_acceptId.clear();
     m_bindId = QStringLiteral("aurora-bind-%1").arg(QUuid::createUuid().toString());
@@ -557,14 +558,15 @@ void XmppConnection::sendPresence()
 
 QString XmppConnection::presenceXml() const
 {
+    const QString videoType = m_screenSharing ? QStringLiteral("desktop") : QStringLiteral("camera");
     const QString videoPresence = m_receiveVideo
         ? QStringLiteral("<jitsi_participant_codecType>vp8</jitsi_participant_codecType>"
-                         "<videoType xmlns='http://jitsi.org/jitmeet/video'>camera</videoType>")
+                         "<videoType xmlns='http://jitsi.org/jitmeet/video'>%1</videoType>").arg(videoType)
         : QString();
     QJsonObject sourceInfo;
     const QString endpoint = m_occupantJid.section('/', 1);
     if (m_sendAudio) sourceInfo.insert(endpoint + QStringLiteral("-a0"), QJsonObject{{"muted", !m_audioEnabled}});
-    if (m_sendVideo) sourceInfo.insert(endpoint + QStringLiteral("-v0"), QJsonObject{{"muted", !m_videoEnabled}, {"videoType", "camera"}, {"codecType", m_videoCodec}});
+    if (m_sendVideo) sourceInfo.insert(endpoint + QStringLiteral("-v0"), QJsonObject{{"muted", !m_videoEnabled}, {"videoType", videoType}, {"codecType", m_videoCodec}});
     const QString modernPresence = QStringLiteral("<SourceInfo>%1</SourceInfo>")
             .arg(escaped(QString::fromUtf8(QJsonDocument(sourceInfo).toJson(QJsonDocument::Compact))));
     return QStringLiteral(
@@ -577,7 +579,7 @@ QString XmppConnection::presenceXml() const
         "%5%7</presence>")
         .arg(escaped(m_occupantJid), escaped(m_displayName),
              m_audioEnabled ? QStringLiteral("false") : QStringLiteral("true"),
-             m_videoEnabled ? QStringLiteral("false") : QStringLiteral("true"), videoPresence,
+             m_videoEnabled && !m_screenSharing ? QStringLiteral("false") : QStringLiteral("true"), videoPresence,
              QString::number(m_handRaisedTimestamp), modernPresence);
 }
 
@@ -588,6 +590,11 @@ void XmppConnection::setMediaEnabled(bool audioEnabled, bool videoEnabled)
     m_videoEnabled = videoEnabled && m_sendVideo;
     if (m_audio) m_audio->setMediaEnabled(m_audioEnabled, m_videoEnabled, ++m_controlRevision);
     else sendPresence();
+}
+
+void XmppConnection::setScreenSharing(bool enabled)
+{
+    m_screenSharing = enabled;
 }
 
 void XmppConnection::setCameraOrientation(int degrees)

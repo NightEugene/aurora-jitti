@@ -110,9 +110,16 @@ AppController::AppController(QObject *parent)
             [this](bool audioEnabled, bool videoEnabled) {
         if (!m_inRoom) return;
         m_microphoneEnabled = audioEnabled;
-        m_cameraEnabled = videoEnabled;
+        m_cameraEnabled = videoEnabled && !m_screenSharing;
         m_desiredMicrophone = audioEnabled;
-        m_desiredCamera = videoEnabled;
+        if (!m_screenSharing) m_desiredCamera = videoEnabled;
+        else if (!videoEnabled) {
+            m_screenSharing = false;
+            m_xmpp.setScreenSharing(false);
+            m_xmpp.setCameraId(m_selectedCameraId);
+            emit connectionFailed(tr("Не удалось запустить трансляцию экрана."));
+            m_xmpp.setMediaEnabled(audioEnabled, m_desiredCamera);
+        }
         if (!videoEnabled) clearLocalVideo();
         m_mediaReady = true;
         m_microphoneBusy = false;
@@ -186,7 +193,7 @@ AppController::AppController(QObject *parent)
     setStatus(QStringLiteral("Введите сервер и комнату для подключения."));
     connect(&m_xmpp, &XmppConnection::localVideoFrameReady, this,
             [this](const QImage &frame) {
-        if (!m_inRoom || !m_cameraEnabled || !m_videoFrameProvider) return;
+        if (!m_inRoom || (!m_cameraEnabled && !m_screenSharing) || !m_videoFrameProvider) return;
         m_videoFrameProvider->setLocalFrame(frame);
         ++m_localVideoFrameNumber;
         emit localVideoFrameNumberChanged();
@@ -411,7 +418,7 @@ void AppController::toggleMicrophone()
     m_microphoneBusy = m_mediaReady;
     if (!m_mediaReady) m_microphoneEnabled = m_desiredMicrophone;
     emit mediaControlsChanged();
-    m_xmpp.setMediaEnabled(m_desiredMicrophone, m_desiredCamera);
+    m_xmpp.setMediaEnabled(m_desiredMicrophone, m_screenSharing || m_desiredCamera);
 }
 
 void AppController::toggleCamera()
@@ -421,7 +428,37 @@ void AppController::toggleCamera()
     m_cameraBusy = m_mediaReady;
     if (!m_mediaReady) m_cameraEnabled = m_desiredCamera;
     emit mediaControlsChanged();
-    m_xmpp.setMediaEnabled(m_desiredMicrophone, m_desiredCamera);
+    m_xmpp.setMediaEnabled(m_desiredMicrophone, m_screenSharing || m_desiredCamera);
+}
+
+void AppController::toggleScreenSharing()
+{
+    if (!screenControlReady()) return;
+    QString sourceId = m_selectedCameraId;
+    if (!m_screenSharing) {
+        auto *manager = StreamCameraManager();
+        bool found = false;
+        for (int i = 0; i < manager->getNumberOfCameras(); ++i) {
+            Aurora::StreamCamera::CameraInfo info;
+            if (manager->getCameraInfo(i, info) && info.facing == Aurora::StreamCamera::CameraFacing::Screen) {
+                sourceId = QString::fromStdString(info.id);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            emit connectionFailed(tr("Захват экрана недоступен. Проверьте разрешение на запись экрана."));
+            return;
+        }
+    }
+    m_screenSharing = !m_screenSharing;
+    m_cameraEnabled = false;
+    m_cameraBusy = true;
+    clearLocalVideo();
+    m_xmpp.setScreenSharing(m_screenSharing);
+    m_xmpp.setCameraId(sourceId);
+    m_xmpp.setMediaEnabled(m_desiredMicrophone, m_screenSharing || m_desiredCamera);
+    emit mediaControlsChanged();
 }
 
 void AppController::setCameraOrientation(int degrees)
@@ -459,6 +496,9 @@ void AppController::setInRoom(bool inRoom)
     if (!inRoom) m_displayNameUpdate.stop();
     m_conferenceStartedAt = 0; emit conferenceStartedAtChanged();
     if (!inRoom) {
+        m_screenSharing = false;
+        m_xmpp.setScreenSharing(false);
+        m_xmpp.setCameraId(m_selectedCameraId);
         clearLocalVideo();
         m_remoteVideoSources.clear();
         m_lastVideoFrames.clear();
@@ -492,7 +532,7 @@ void AppController::setCameraIndex(int index)
             if (m_inRoom) {
                 m_cameraBusy = true;
                 emit mediaControlsChanged();
-                m_xmpp.setMediaEnabled(m_desiredMicrophone, m_desiredCamera);
+                m_xmpp.setMediaEnabled(m_desiredMicrophone, m_screenSharing || m_desiredCamera);
             }
             PersistentSettings settings;
             settings.setValue(QStringLiteral("cameraIndex"), index);

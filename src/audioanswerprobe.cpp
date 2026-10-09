@@ -149,6 +149,7 @@ public:
         : webrtc::VideoTrackSource(false), previewSink(preview, QStringLiteral("preview")),
           deviceOrientation(orientation), selectedCameraId(id) {}
     ~CameraTrackSource() override { stop(); }
+    bool is_screencast() const override { return screenCamera; }
     void onCameraFrame(std::shared_ptr<Aurora::StreamCamera::GraphicBuffer> buffer) override
     {
         auto frame = webrtc::VideoFrame::Builder()
@@ -171,9 +172,13 @@ public:
                 bufferRotation = native->graphicBuffer_->rotation();
         }
         const int deviceAngle = deviceOrientation ? deviceOrientation() : 0;
-        const int angle = (720 - bufferRotation + (rearCamera ? -deviceAngle : deviceAngle)) % 360;
+        // ScreenGrab supplies the display correction directly, unlike the
+        // physical camera's mount/buffer convention. Use it even in background.
+        const int angle = screenCamera ? bufferRotation % 360
+            : (720 - bufferRotation + (rearCamera ? -deviceAngle : deviceAngle)) % 360;
         if (angle != lastRotation.exchange(angle))
-            qWarning() << "Jitsi camera: rotation" << angle << "device" << deviceAngle;
+            qWarning() << "Jitsi camera: rotation" << angle << "device" << deviceAngle
+                       << "buffer" << bufferRotation << "screen" << bool(screenCamera);
         webrtc::VideoFrame oriented = frame;
         if (angle != 0) {
             const auto i420 = buffer->ToI420();
@@ -212,9 +217,10 @@ public:
         std::vector<CameraCapability> caps;
         if (!manager->queryCapabilities(selected.id, caps) || caps.empty()) return false;
         const int quality = qBound(0, PersistentSettings().value("videoQuality", 1).toInt(), 2);
-        const int targetWidth = quality == 0 ? 320 : quality == 1 ? 640 : 1280;
-        const int targetHeight = quality == 0 ? 240 : quality == 1 ? 480 : 720;
-        const int targetFps = quality == 0 ? 15 : 30;
+        screenCamera = selected.facing == CameraFacing::Screen;
+        const int targetWidth = screenCamera ? 1280 : quality == 0 ? 320 : quality == 1 ? 640 : 1280;
+        const int targetHeight = screenCamera ? 720 : quality == 0 ? 240 : quality == 1 ? 480 : 720;
+        const int targetFps = screenCamera ? 15 : quality == 0 ? 15 : 30;
         const auto best = std::min_element(caps.begin(), caps.end(),
             [=](const CameraCapability &a, const CameraCapability &b) {
                 auto score = [=](const CameraCapability &c) {
@@ -254,6 +260,7 @@ private:
     QString selectedCameraId;
     int cameraMountAngle = 0;
     bool rearCamera = false;
+    std::atomic<bool> screenCamera{false};
     CameraFrameProbe frameProbe;
     VideoSink previewSink;
     rtc::VideoBroadcaster broadcaster;

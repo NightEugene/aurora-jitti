@@ -12,7 +12,7 @@ MimeType=x-url-handler/meet.omp.ru;x-url-handler/meet.omp.ru/*;x-url-handler/jit
 
 [X-Application]
 Intents=Start;OpenURI
-Permissions=Documents;Internet;Audio;Camera;Microphone;Sensors
+Permissions=Documents;Internet;Audio;Camera;Microphone;Sensors;ScreenCapture
 OrganizationName=ru.nighteugene
 ApplicationName=jitti
 
