@@ -100,6 +100,36 @@ ApplicationWindow {
             property string roomList: "favorites"
             function updatePreview() { appController.setPreviewEnabled((appController.inRoom ? appController.cameraEnabled : joinCamera) && !appController.busy) }
             onJoinCameraChanged: updatePreview()
+            property bool tileView: false
+            property var overviewTiles: {
+                var participants = appController.participantDetails
+                var sources = appController.remoteVideoSources
+                var names = appController.remoteVideoNames
+                var result = [], assigned = {}
+                for (var i = 0; i < participants.length; ++i) {
+                    var participant = participants[i]
+                    var tracks = []
+                    if (participant.own) {
+                        if (appController.cameraEnabled) tracks.push("local")
+                    } else {
+                        var announced = participant.sources || []
+                        for (var j = 0; j < announced.length; ++j)
+                            if (sources.indexOf(announced[j]) >= 0) tracks.push(announced[j])
+                    }
+                    if (!tracks.length) tracks.push("")
+                    for (var k = 0; k < tracks.length; ++k) {
+                        var source = tracks[k]
+                        if (source.length) assigned[source] = true
+                        result.push({source: source, participant: participant,
+                                     title: (source && source !== "local" ? names[source] : "") || participant.name,
+                                     avatar: participant.avatarUrl || ""})
+                    }
+                }
+                for (var n = 0; n < sources.length; ++n)
+                    if (!assigned[sources[n]]) result.push({source: sources[n], participant: null,
+                        title: names[sources[n]] || qsTr("Участник"), avatar: ""})
+                return result
+            }
             property bool controlsVisible: true
             property bool landscape: width > height
             property bool qualityExpanded: false
@@ -160,11 +190,12 @@ ApplicationWindow {
                 return ""
             }
             function selectParticipant(participant) {
+                tileView = false
                 selectedParticipant = participant.id
                 selectedName = participant.name
                 selectedSource = ""
             }
-            function selectVideo(source) { selectedParticipant = ""; selectedSource = source }
+            function selectVideo(source) { tileView = false; selectedParticipant = ""; selectedSource = source }
             function applyMeetingLink(showError) {
                 if (!/^https?:\/\//i.test(roomField.text.trim())) return true
                 var meeting = appController.parsePastedMeetingLink(roomField.text)
@@ -305,6 +336,12 @@ ApplicationWindow {
                         }
                     }
                     Aurora.AppBarSpacer {}
+                    Aurora.AppBarButton { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
+                        icon.source: "qrc:/assets/icons/overview.svg"
+                        Accessible.name: qsTr("Общий план")
+                        color: page.tileView ? "#4b8cff" : "white"
+                        onClicked: page.tileView = !page.tileView
+                    }
                     Aurora.AppBarButton { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                         id: peopleButton
                         icon.source: "image://theme/icon-splus-people"
@@ -680,6 +717,9 @@ ApplicationWindow {
                     anchors.right: page.panel === "participants" ? participantsPanel.left : page.panel === "chat" && page.landscape ? chatPanel.left : parent.right
                     clip: true
                     Rectangle { anchors.fill: parent; color: page.conferenceBackground }
+                    Item {
+                        anchors.fill: parent
+                        visible: !page.tileView
                     Avatar { anchors.centerIn: parent; width: Math.min(parent.width*0.5, parent.height*0.45); height: width; name: page.stageName; imageSource: page.avatarFor(page.stageSource, page.selectedParticipant); visible: !stageImage.visible }
                     Flickable {
                         id: videoViewport
@@ -701,7 +741,7 @@ ApplicationWindow {
                         Connections { target: page; onStageSourceChanged: videoViewport.magnify(1) }
                         Image {
                             id: stageImage; width: videoViewport.contentWidth; height: videoViewport.contentHeight
-                            visible: page.stageSource.length > 0
+                            visible: !page.tileView && page.stageSource.length > 0
                             source: visible ? "image://jitsi-video/" + page.stageSource + "?seq=" + (page.stageSource === "local" ? appController.localVideoFrameNumber : appController.videoFrameNumber) : ""
                             cache: false; fillMode: Image.PreserveAspectFit
                             mirror: page.stageSource === "local" && cameraChoice.value.indexOf(qsTr("Фронтальная")) === 0
@@ -733,7 +773,7 @@ ApplicationWindow {
                         Text { id: stageCaption; width: parent.width-24*page.u; anchors.centerIn: parent; text: page.stageName; color: "white"; font.pixelSize: 19*page.u; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter }
                     }
                     VideoTile {
-                        visible: appController.cameraEnabled && appController.localVideoFrameNumber > 0 && page.stageSource !== "local"
+                        visible: !page.tileView && appController.cameraEnabled && appController.localVideoFrameNumber > 0 && page.stageSource !== "local"
                         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 16*page.u
                         width: Math.min(128*page.u, parent.width*0.3); height: width*1.3
                         title: qsTr("Вы"); sourceKey: visible ? "local" : ""; sequence: appController.localVideoFrameNumber
@@ -741,6 +781,52 @@ ApplicationWindow {
                         onClicked: {
                             var participants = appController.participantDetails
                             for (var i=0;i<participants.length;i++) if (participants[i].own) page.selectParticipant(participants[i])
+                        }
+                    }
+                    }
+                    SilicaFlickable {
+                        id: overview
+                        anchors.fill: parent; anchors.margins: 12*page.u
+                        visible: page.tileView
+                        clip: true; contentHeight: overviewGrid.height
+                        property int columns: Math.max(1, Math.min(page.overviewTiles.length,
+                            page.landscape ? 4 : 2, Math.ceil(Math.sqrt(page.overviewTiles.length * width / Math.max(1, height)))))
+                        property int rows: Math.ceil(page.overviewTiles.length / columns)
+                        property real tileWidth: Math.max(1, (width - (columns-1)*overviewGrid.spacing) / columns)
+                        property real tileHeight: Math.max(110*page.u, Math.min(tileWidth*0.75,
+                            (height - Math.max(0, rows-1)*overviewGrid.spacing) / Math.max(1, rows)))
+                        VerticalScrollDecorator {}
+                        Grid {
+                            id: overviewGrid
+                            width: parent.width; columns: overview.columns; spacing: 12*page.u
+                            Repeater {
+                                model: page.overviewTiles
+                                delegate: VideoTile {
+                                    width: overview.tileWidth; height: overview.tileHeight
+                                    sourceKey: overview.visible ? modelData.source : ""
+                                    sequence: sourceKey === "local" ? appController.localVideoFrameNumber : appController.videoFrameNumber
+                                    title: modelData.title + (modelData.participant && modelData.participant.own ? qsTr(" · Вы") : "")
+                                    avatarUrl: modelData.avatar
+                                    mirrored: sourceKey === "local" && cameraChoice.value.indexOf(qsTr("Фронтальная")) === 0
+                                    onClicked: {
+                                        if (modelData.source === "local" && modelData.participant) page.selectParticipant(modelData.participant)
+                                        else if (modelData.source.length) page.selectVideo(modelData.source)
+                                        else if (modelData.participant) page.selectParticipant(modelData.participant)
+                                    }
+                                    Rectangle {
+                                        anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8*page.u
+                                        width: tileStatus.width + 12*page.u; height: tileStatus.height + 10*page.u
+                                        radius: 6*page.u; color: "#b0181b21"
+                                        visible: !!modelData.participant
+                                        Row {
+                                            id: tileStatus; anchors.centerIn: parent; spacing: 8*page.u
+                                            CallIcon { width: 22*page.u; height: width; name: "mic"; crossed: !!(modelData.participant && modelData.participant.microphoneMuted); ink: crossed ? "#ff7185" : "white" }
+                                            CallIcon { width: 22*page.u; height: width; name: "camera"; crossed: !!(modelData.participant && modelData.participant.cameraMuted); ink: crossed ? "#ff7185" : "white" }
+                                            CallIcon { width: 22*page.u; height: width; name: "hand"; visible: !!(modelData.participant && modelData.participant.handRaised); ink: "#ffca66" }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
