@@ -8,6 +8,9 @@ import "components"
 
 ApplicationWindow {
     id: rootWindow
+    statusbarScheme: Theme.LightOnDark
+    statusbarBackgroundColor: "#101216"
+    statusbarOpacity: 1.0
     property var conferencePage: null
     cover: Component {
         CoverBackground {
