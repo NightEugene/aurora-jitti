@@ -122,6 +122,7 @@ public:
     }
     Q_INVOKABLE void setCameraOrientation(int degrees);
     Q_INVOKABLE void setCameraIndex(int index);
+    Q_INVOKABLE QVariantMap parsePastedMeetingLink(const QString &uri) const;
     Q_INVOKABLE bool openMeetingLink(const QString &uri);
     void setVideoFrameProvider(class VideoFrameProvider *provider);
 

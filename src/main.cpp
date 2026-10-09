@@ -388,7 +388,15 @@ int main(int argc, char *argv[])
             && !MeetingLink::parse("https://meet.omp.ru.evil.example/Eee", &link)
             && !MeetingLink::parse("https://user@meet.omp.ru/Eee", &link)
             && !MeetingLink::parse("https://meet.omp.ru/A%2FB", &link)
-            && !MeetingLink::parse("file:///Eee", &link);
+            && !MeetingLink::parse("file:///Eee", &link)
+            && MeetingLink::parsePasted(" https://custom.example.org:8443/Room%20One?token=abc#config.startWithVideoMuted=true ", &link)
+            && link.server == "https://custom.example.org:8443" && link.room == "Room One"
+            && MeetingLink::parsePasted("http://meet.omp.ru/Eee", &link)
+            && link.server == "http://meet.omp.ru" && link.room == "Eee"
+            && !MeetingLink::parsePasted("https://custom.example.org/", &link)
+            && !MeetingLink::parsePasted("https://user@custom.example.org/Eee", &link)
+            && !MeetingLink::parsePasted("https://custom.example.org/A%2FB", &link)
+            && !MeetingLink::parsePasted("file:///Eee", &link);
         std::fprintf(stdout, "Meeting links: %s\n", ok ? "OK" : "FAILED");
         return ok ? 0 : 2;
     }

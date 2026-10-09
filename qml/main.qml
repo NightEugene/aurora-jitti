@@ -165,6 +165,22 @@ ApplicationWindow {
                 selectedSource = ""
             }
             function selectVideo(source) { selectedParticipant = ""; selectedSource = source }
+            function applyMeetingLink(showError) {
+                if (!/^https?:\/\//i.test(roomField.text.trim())) return true
+                var meeting = appController.parsePastedMeetingLink(roomField.text)
+                if (!meeting.room) {
+                    if (showError) {
+                        roomField.errorHighlight = true
+                        roomField.focus = true
+                        page.notify(qsTr("Некорректная ссылка встречи. Нужен адрес сервера и комнаты."))
+                    }
+                    return false
+                }
+                serverField.text = meeting.server
+                roomField.text = meeting.room
+                roomField.errorHighlight = false
+                return true
+            }
             function hideEntryKeyboard() {
                 roomField.focus = false
                 nameField.focus = false
@@ -468,9 +484,10 @@ ApplicationWindow {
                             x: 24*page.u; y: 18*page.u; width: parent.width - 48*page.u; spacing: 12*page.u
                             Text { width: parent.width; text: qsTr("Присоединиться к встрече"); color: "white"; font.pixelSize: 24*page.u; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter }
                             TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
-                                id: roomField; width: parent.width; label: qsTr("Комната"); placeholderText: qsTr("Название комнаты")
+                                id: roomField; width: parent.width; label: qsTr("Комната или ссылка"); placeholderText: qsTr("Комната или ссылка")
                                 text: appController.savedRoom; enabled: !appController.busy
                                 onTextChanged: if (text.trim().length) errorHighlight = false
+                                onActiveFocusChanged: if (!activeFocus) page.applyMeetingLink(false)
                                 EnterKey.iconSource: "image://theme/icon-m-enter-next"
                                 EnterKey.onClicked: nameField.focus = true
                             }
@@ -610,6 +627,7 @@ ApplicationWindow {
                                 color: appController.busy && !appController.waitingForOrganizer ? "#284366" : "#246bfe"
                                 function join() {
                                     if (appController.busy && !appController.waitingForOrganizer) return
+                                    if (!page.applyMeetingLink(true)) return
                                     profileNameField.finishNameEditing()
                                     nameField.finishNameEditing()
                                     if (!roomField.text.trim().length) {

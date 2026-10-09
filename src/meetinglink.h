@@ -19,6 +19,13 @@ struct MeetingLink {
         url.setPath(QString());
         return url.toString(QUrl::FullyEncoded);
     }
+    // Explicitly pasted links may use any valid HTTP/HTTPS meeting server.
+    static bool parsePasted(const QString &text, MeetingLink *result) {
+        QUrl origin(text.trimmed(), QUrl::StrictMode);
+        origin.setPath(QString()); origin.setQuery(QString()); origin.setFragment(QString());
+        const QString server = normalizeServer(origin.toString());
+        return !server.isEmpty() && parse(text.trimmed(), result, {server}) && !result->room.isEmpty();
+    }
     static bool parse(const QString &text, MeetingLink *result,
                       const QStringList &servers = QStringList{"https://meet.omp.ru", "https://jitsi.omp.ru"}) {
         if (!result || text.size() > 2048) return false;

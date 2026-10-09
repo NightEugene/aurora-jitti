@@ -736,6 +736,13 @@ void AppController::setVideoQuality(int quality)
     emit videoQualityChanged();
 }
 
+QVariantMap AppController::parsePastedMeetingLink(const QString &uri) const
+{
+    MeetingLink link;
+    if (!MeetingLink::parsePasted(uri, &link)) return {};
+    return {{QStringLiteral("server"), link.server}, {QStringLiteral("room"), link.room}};
+}
+
 bool AppController::openMeetingLink(const QString &uri)
 {
     if (m_inRoom || m_busy) {
