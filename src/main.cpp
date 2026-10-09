@@ -1,4 +1,5 @@
 #include "meetinglink.h"
+#include "persistentsettings.h"
 #include <RuntimeManager/RuntimeDispatcher>
 #include <QJsonObject>
 #include "roomhistory.h"
@@ -78,6 +79,10 @@ int main(int argc, char *argv[])
             && !parses(QStringLiteral("var config={hosts:{domain:'meet.example',muc:'conference.example'},websocket:'wss:///xmpp-websocket'};"));
         std::fprintf(stdout, "Server config: %s\n", ok ? "OK" : "FAILED");
         return ok ? 0 : 2;
+    }
+    if (argc == 2 && std::strcmp(argv[1], "--verify-settings-store") == 0) {
+        QCoreApplication app(argc, argv);
+        return PersistentSettings::verifyStorage() ? 0 : 2;
     }
     if (argc == 2 && std::strcmp(argv[1], "--verify-room-history") == 0) {
         QCoreApplication app(argc, argv);
@@ -364,13 +369,13 @@ int main(int argc, char *argv[])
     if (argc == 2 && std::strcmp(argv[1], "--verify-meeting-links") == 0) {
         QCoreApplication app(argc, argv);
         MeetingLink link;
-        const bool ok = MeetingLink::parse("https://meet.omp.ru/Room%20One#config.startWithAudioMuted=true", &link)
-                && link.room == "Room One" && link.server == "https://meet.omp.ru"
-                && MeetingLink::parse("https://JITSI.OMP.RU/Test/", &link) && link.room == "Test"
-                && !MeetingLink::parse("https://meet.omp.ru.evil.example/Test", &link)
-                && !MeetingLink::parse("https://user@meet.omp.ru/Test", &link)
-                && !MeetingLink::parse("https://meet.omp.ru/A%2FB", &link)
-                && !MeetingLink::parse("file:///Test", &link);
+        const bool ok = MeetingLink::parse("https://meet.omp.ru/Eee#config.startWithAudioMuted=true", &link)
+            && link.server == "https://meet.omp.ru" && link.room == "Eee"
+            && MeetingLink::parse("http://meet.omp.ru/Room%20One", &link, {"http://meet.omp.ru"}) && link.room == "Room One"
+            && !MeetingLink::parse("https://meet.omp.ru.evil.example/Eee", &link)
+            && !MeetingLink::parse("https://user@meet.omp.ru/Eee", &link)
+            && !MeetingLink::parse("https://meet.omp.ru/A%2FB", &link)
+            && !MeetingLink::parse("file:///Eee", &link);
         std::fprintf(stdout, "Meeting links: %s\n", ok ? "OK" : "FAILED");
         return ok ? 0 : 2;
     }
@@ -435,37 +440,48 @@ int main(int argc, char *argv[])
         return app.exec();
     }
 
-    // The engine owns VideoFrameProvider and must outlive the controller's camera cleanup.
-    QQuickView view;
-    AudioInputController audioInputs;
-    AppController controller;
-    QObject::connect(&controller, &AppController::inRoomChanged, &audioInputs, [&]() {
-        audioInputs.setConferenceActive(controller.inRoom());
-    });
-    auto *videoProvider = new VideoFrameProvider;
-    view.engine()->addImageProvider(QStringLiteral("jitsi-video"), videoProvider);
-    controller.setVideoFrameProvider(videoProvider);
-    view.rootContext()->setContextProperty(QStringLiteral("appController"), &controller);
-    view.rootContext()->setContextProperty(QStringLiteral("audioInputs"), &audioInputs);
-    view.setResizeMode(QQuickView::SizeRootObjectToView);
-    new KeyboardGesture(&view);
-    view.setSource(QUrl(QStringLiteral("qrc:/qml/main.qml")));
-    if (view.status() == QQuickView::Error)
-        return 1;
-    if (app.primaryScreen())
-        view.setGeometry(app.primaryScreen()->geometry());
+    // Keep the engine alive until after the controller's camera cleanup.
+    std::unique_ptr<QQuickView> view;
+    std::unique_ptr<AudioInputController> audioInputs;
+    std::unique_ptr<AppController> controller;
+    auto showUi = [&]() {
+        if (!view) {
+            view.reset(new QQuickView);
+            audioInputs.reset(new AudioInputController);
+            controller.reset(new AppController);
+            QObject::connect(controller.get(), &AppController::inRoomChanged, audioInputs.get(), [&]() {
+                audioInputs->setConferenceActive(controller->inRoom());
+            });
+            auto *videoProvider = new VideoFrameProvider;
+            view->engine()->addImageProvider(QStringLiteral("jitsi-video"), videoProvider);
+            controller->setVideoFrameProvider(videoProvider);
+            view->rootContext()->setContextProperty(QStringLiteral("appController"), controller.get());
+            view->rootContext()->setContextProperty(QStringLiteral("audioInputs"), audioInputs.get());
+            view->setResizeMode(QQuickView::SizeRootObjectToView);
+            new KeyboardGesture(view.get());
+            view->setSource(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+            if (view->status() == QQuickView::Error) { app.exit(1); return false; }
+            if (app.primaryScreen()) view->setGeometry(app.primaryScreen()->geometry());
+            qInfo() << "Jitti UI created";
+        }
+        view->showFullScreen();
+        view->requestActivate();
+        return true;
+    };
     auto *dispatcher = RuntimeManager::RuntimeDispatcher::instance();
-    dispatcher->registerIntent(QStringLiteral("Start"), [&view](const QJsonObject &, const RuntimeManager::RuntimeDispatcher::HandlerCb &reply) {
-        view.showFullScreen(); view.requestActivate(); reply(QJsonObject());
+    dispatcher->registerIntent(QStringLiteral("Start"), [&](const QJsonObject &, const RuntimeManager::RuntimeDispatcher::HandlerCb &reply) {
+        showUi(); reply(QJsonObject());
     });
-    dispatcher->registerIntent(QStringLiteral("OpenURI"), [&controller, &view](const QJsonObject &params, const RuntimeManager::RuntimeDispatcher::HandlerCb &reply) {
-        const bool accepted = controller.openMeetingLink(params.value(QStringLiteral("uri")).toString());
-        if (accepted && controller.meetingLinksEnabled()) { view.showFullScreen(); view.requestActivate(); }
-        reply(QJsonObject{});
+    dispatcher->registerIntent(QStringLiteral("OpenURI"), [&](const QJsonObject &params, const RuntimeManager::RuntimeDispatcher::HandlerCb &reply) {
+        if (showUi()) controller->openMeetingLink(params.value(QStringLiteral("uri")).toString());
+        reply(QJsonObject());
     });
     const auto dispatcherError = dispatcher->startService();
-    if (dispatcherError) qWarning() << "RuntimeDispatcher:" << dispatcherError.message();
-    for (int i = 1; i < argc; ++i) controller.openMeetingLink(QString::fromLocal8Bit(argv[i]));
-    view.showFullScreen();
+    if (dispatcherError) { qWarning() << "RuntimeDispatcher:" << dispatcherError.message(); return 1; }
+    if (!showUi()) return 1;
+    for (int i = 1; i < argc; ++i) {
+        const QString argument = QString::fromLocal8Bit(argv[i]);
+        if (argument.startsWith("https://") || argument.startsWith("http://")) controller->openMeetingLink(argument);
+    }
     return app.exec();
 }

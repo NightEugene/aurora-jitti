@@ -6,9 +6,9 @@ Comment=Unofficial client for Jitsi Meet
 Comment[ru]=Неофициальный клиент для Jitsi Meet
 Icon=ru.nighteugene.jitti
 Exec=ru.nighteugene.jitti
-MimeType=x-url-handler/meet.omp.ru;x-url-handler/meet.omp.ru/*;x-url-handler/jitsi.omp.ru;x-url-handler/jitsi.omp.ru/*;
 X-Nemo-Application-Type=silica-qt5
 X-Nemo-Single-Instance=yes
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
 
 [X-Application]
 Intents=Start;OpenURI

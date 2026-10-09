@@ -208,11 +208,8 @@ ApplicationWindow {
             Connections {
                 target: appController
                 onSavedNameChanged: { if(!nameField.activeFocus && nameField.text!==appController.savedName) nameField.text=appController.savedName; if(!profileNameField.activeFocus && profileNameField.text!==appController.savedName) profileNameField.text=appController.savedName }
+
                 onMeetingLinkReceived: {
-                    if (appController.inRoom || appController.busy) {
-                        page.notify(qsTr("Сначала завершите текущую конференцию"))
-                        return
-                    }
                     profileNameField.finishNameEditing()
                     nameField.finishNameEditing()
                     serverField.text = server; roomField.text = room
@@ -352,12 +349,6 @@ ApplicationWindow {
                         }
                         Text { width: parent.width; visible: page.panel === "profile" && appController.inRoom; text: qsTr("Имя обновляется для всех участников конференции"); color: "#a9b0bd"; wrapMode: Text.Wrap; font.pixelSize: 16*page.u }
                         TextSwitch {
-                            width: parent.width; visible: page.panel === "settings"; text: qsTr("Открывать ссылки встреч в Джитти")
-                            description: qsTr("meet.omp.ru и jitsi.omp.ru. Если выключено, ссылки открываются в браузере.")
-                            checked: appController.meetingLinksEnabled; automaticCheck: false
-                            onClicked: appController.meetingLinksEnabled = !appController.meetingLinksEnabled
-                        }
-                        TextSwitch {
                             width: parent.width; visible: page.panel === "settings"; text: qsTr("Звуки событий")
                             checked: appController.notificationSoundsEnabled; automaticCheck: false
                             onClicked: appController.notificationSoundsEnabled = !appController.notificationSoundsEnabled
@@ -387,7 +378,6 @@ ApplicationWindow {
                                     }
                                 }
                             }
-                            Text { width: parent.width; text: qsTr("Применяется перед подключением. Разрешение зависит от камеры."); color: "#a9b0bd"; wrapMode: Text.Wrap; font.pixelSize: 16*page.u }
                         }
                         ComboBox {
                             id: cameraChoice; width: parent.width; visible: page.panel === "settings"; label: qsTr("Камера")

@@ -1,32 +1,12 @@
 #pragma once
-#include <QSettings>
-#include <QStandardPaths>
-#include <QDir>
-#include <QDebug>
+#include <QVariant>
+#include <QString>
 
-// Documents survive application removal, unlike the Sailjail application data.
-class PersistentSettings : public QSettings
+// Cheap handle to a shared cache. Disk writes never run on the calling thread.
+class PersistentSettings
 {
 public:
-    PersistentSettings()
-        : QSettings(settingsFile(), QSettings::IniFormat)
-    {
-        if (!contains(QStringLiteral("storage/migrated"))) {
-            QSettings legacy(QStringLiteral("ru.auroraos"), QStringLiteral("Jitsi"));
-            for (const auto &key : legacy.allKeys())
-                if (!contains(key)) setValue(key, legacy.value(key));
-            setValue(QStringLiteral("storage/migrated"), true);
-            sync();
-        }
-        if (status() != QSettings::NoError)
-            qWarning() << "Jitsi: cannot persist settings in" << fileName() << status();
-    }
-private:
-    static QString settingsFile()
-    {
-        const QString directory = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
-                + QStringLiteral("/Jitsi");
-        if (!QDir().mkpath(directory)) qWarning() << "Jitsi: cannot create settings directory" << directory;
-        return directory + QStringLiteral("/settings.ini");
-    }
+    QVariant value(const QString &key, const QVariant &fallback = QVariant()) const;
+    void setValue(const QString &key, const QVariant &value);
+    static bool verifyStorage();
 };

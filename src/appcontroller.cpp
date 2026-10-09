@@ -1,6 +1,5 @@
-#include "appcontroller.h"
 #include "meetinglink.h"
-#include <RuntimeManager/IntentsInvoker>
+#include "appcontroller.h"
 #include <QJsonObject>
 #include "camerapreviewsession.h"
 #include "roomhistory.h"
@@ -737,31 +736,19 @@ void AppController::setVideoQuality(int quality)
     emit videoQualityChanged();
 }
 
-bool AppController::meetingLinksEnabled() const
-{
-    return PersistentSettings().value("meetingLinksEnabled", true).toBool();
-}
-void AppController::setMeetingLinksEnabled(bool enabled)
-{
-    if (meetingLinksEnabled() == enabled) return;
-    PersistentSettings().setValue("meetingLinksEnabled", enabled);
-    emit meetingLinksEnabledChanged();
-}
 bool AppController::openMeetingLink(const QString &uri)
 {
+    if (m_inRoom || m_busy) {
+        emit connectionFailed(tr("Сначала завершите текущую конференцию"));
+        return false;
+    }
+    QStringList servers{"https://meet.omp.ru", "http://meet.omp.ru", "https://jitsi.omp.ru", "http://jitsi.omp.ru"};
+    const QString saved = MeetingLink::normalizeServer(PersistentSettings().value("server", "https://meet.omp.ru").toString());
+    if (!saved.isEmpty() && !servers.contains(saved)) servers << saved;
     MeetingLink link;
-    if (!MeetingLink::parse(uri, &link)) return false;
-    if (!meetingLinksEnabled()) {
-        auto *invoker = new RuntimeManager::IntentsInvoker(this);
-        connect(invoker, &RuntimeManager::IntentsInvoker::replyReceived, invoker,
-                [invoker](const QJsonObject &, const RuntimeManager::Error &error) {
-            if (error) qWarning() << "Meeting link browser fallback:" << error.message();
-            invoker->deleteLater();
-        });
-        invoker->invoke(QStringLiteral("OpenURI"),
-                        QJsonObject{{"ignoreHosts", QJsonArray{QStringLiteral("all")}}},
-                        QJsonObject{{"uri", uri}});
-        return true;
+    if (!MeetingLink::parse(uri, &link, servers)) {
+        emit connectionFailed(tr("Не удалось распознать ссылку встречи. Укажите сервер и комнату вручную."));
+        return false;
     }
     emit meetingLinkReceived(link.server, link.room);
     return true;

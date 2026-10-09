@@ -3,11 +3,11 @@
 #include <QUrl>
 #include <algorithm>
 
-RoomHistory::RoomHistory(QSettings &settings) : m_settings(settings)
+void RoomHistory::limitStored()
 {
-    const auto stored=m_settings.value(QStringLiteral("rooms/history")).toList();
+    const auto stored=m_read(QStringLiteral("rooms/history")).toList();
     const auto limited=bounded(stored);
-    if(stored!=limited) m_settings.setValue(QStringLiteral("rooms/history"),limited);
+    if(stored!=limited) m_write(QStringLiteral("rooms/history"),limited);
 }
 QVariantList RoomHistory::bounded(QVariantList entries)
 {
@@ -47,7 +47,7 @@ QString RoomHistory::key(const QString &server, const QString &room)
 }
 QVariantList RoomHistory::rooms() const
 {
-    QVariantList entries = m_settings.value(QStringLiteral("rooms/history")).toList();
+    QVariantList entries = m_read(QStringLiteral("rooms/history")).toList();
     std::stable_sort(entries.begin(), entries.end(), [](const QVariant &a, const QVariant &b) {
         const auto left = a.toMap(), right = b.toMap();
         if (left.value("favorite").toBool() != right.value("favorite").toBool())
@@ -71,7 +71,7 @@ void RoomHistory::remove(const QString &server, const QString &room)
     auto entries=rooms();
     for(int i=entries.size()-1;i>=0;--i)
         if(entries[i].toMap().value("key").toString()==id) entries.removeAt(i);
-    m_settings.setValue(QStringLiteral("rooms/history"),entries);
+    m_write(QStringLiteral("rooms/history"),entries);
 }
 void RoomHistory::visit(const QString &server, const QString &room) { update(server, room, true); }
 void RoomHistory::toggleFavorite(const QString &server, const QString &room) { update(server, room, false); }
@@ -100,5 +100,5 @@ void RoomHistory::update(const QString &server, const QString &room, bool visite
         entry[QStringLiteral("favoriteAt")]=qMax(QDateTime::currentMSecsSinceEpoch(),newest+1);
     }
     if (entry.value("favorite").toBool() || entry.value("visited").toLongLong() > 0) entries.prepend(entry);
-    m_settings.setValue(QStringLiteral("rooms/history"), bounded(entries));
+    m_write(QStringLiteral("rooms/history"), bounded(entries));
 }

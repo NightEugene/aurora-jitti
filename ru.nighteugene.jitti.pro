@@ -6,6 +6,7 @@ PKGCONFIG += runtime-manager-qt5 libpulse libwebrtc streamcamera streamcamera-qt
 
 SOURCES += \
     src/main.cpp \
+    src/persistentsettings.cpp \
     src/audioinputcontroller.cpp \
     src/roomprotocolprobe.cpp \
     src/roompolls.cpp \

@@ -17,7 +17,6 @@ class AppController final : public QObject
     Q_OBJECT
     Q_PROPERTY(QVariantList participantDetails READ participantDetails NOTIFY participantDetailsChanged)
     Q_PROPERTY(qint64 conferenceStartedAt READ conferenceStartedAt NOTIFY conferenceStartedAtChanged)
-    Q_PROPERTY(bool meetingLinksEnabled READ meetingLinksEnabled WRITE setMeetingLinksEnabled NOTIFY meetingLinksEnabledChanged)
     Q_PROPERTY(int videoQuality READ videoQuality WRITE setVideoQuality NOTIFY videoQualityChanged)
     Q_PROPERTY(bool notificationSoundsEnabled READ notificationSoundsEnabled WRITE setNotificationSoundsEnabled NOTIFY notificationSoundsEnabledChanged)
     Q_PROPERTY(QVariantList polls READ polls NOTIFY pollsChanged)
@@ -80,9 +79,6 @@ public:
     Q_INVOKABLE void toggleHand();
     Q_INVOKABLE void setChatOpen(bool open);
     Q_INVOKABLE void setPollsOpen(bool open);
-    bool meetingLinksEnabled() const;
-    void setMeetingLinksEnabled(bool enabled);
-    Q_INVOKABLE bool openMeetingLink(const QString &uri);
     int videoQuality() const;
     void setVideoQuality(int quality);
     bool notificationSoundsEnabled() const { return m_notificationSoundsEnabled; }
@@ -126,10 +122,10 @@ public:
     }
     Q_INVOKABLE void setCameraOrientation(int degrees);
     Q_INVOKABLE void setCameraIndex(int index);
+    Q_INVOKABLE bool openMeetingLink(const QString &uri);
     void setVideoFrameProvider(class VideoFrameProvider *provider);
 
 signals:
-    void meetingLinksEnabledChanged();
     void meetingLinkReceived(const QString &server, const QString &room);
     void videoQualityChanged();
     void connectionFailed(const QString &reason);
