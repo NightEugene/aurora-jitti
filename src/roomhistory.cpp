@@ -11,7 +11,27 @@ void RoomHistory::limitStored()
 }
 QVariantList RoomHistory::bounded(QVariantList entries)
 {
-    // A room can belong to both lists; keep their limits independently.
+    // Merge legacy records before applying the two disjoint display limits.
+    QVariantList unique;
+    for (const auto &value : entries) {
+        auto entry = value.toMap();
+        const QString id = key(entry.value("server").toString(), entry.value("room").toString());
+        entry["key"] = id;
+        bool merged = false;
+        for (auto &existing : unique) {
+            auto previous = existing.toMap();
+            if (previous.value("key").toString() != id) continue;
+            auto newest = entry.value("visited").toLongLong() > previous.value("visited").toLongLong() ? entry : previous;
+            newest["favorite"] = entry.value("favorite").toBool() || previous.value("favorite").toBool();
+            newest["favoriteAt"] = qMax(entry.value("favoriteAt").toLongLong(), previous.value("favoriteAt").toLongLong());
+            newest["visited"] = qMax(entry.value("visited").toLongLong(), previous.value("visited").toLongLong());
+            existing = newest;
+            merged = true;
+            break;
+        }
+        if (!merged) unique.append(entry);
+    }
+    entries = unique;
     std::stable_sort(entries.begin(), entries.end(), [](const QVariant &a,const QVariant &b) {
         const auto x=a.toMap(),y=b.toMap();
         return x.value("favoriteAt",x.value("visited")).toLongLong() > y.value("favoriteAt",y.value("visited")).toLongLong();
@@ -28,7 +48,7 @@ QVariantList RoomHistory::bounded(QVariantList entries)
     int recent=0;
     for(int i=0;i<entries.size();) {
         auto entry=entries[i].toMap();
-        if(entry.value("visited").toLongLong()>0 && ++recent>5) entry["visited"]=0;
+        if(!entry.value("favorite").toBool() && entry.value("visited").toLongLong()>0 && ++recent>5) entry["visited"]=0;
         if(!entry.value("favorite").toBool() && entry.value("visited").toLongLong()==0) entries.removeAt(i);
         else { entries[i]=entry; ++i; }
     }
@@ -38,6 +58,11 @@ QVariantList RoomHistory::bounded(QVariantList entries)
 QString RoomHistory::key(const QString &server, const QString &room)
 {
     QUrl url(server.trimmed());
+    // HTTP and HTTPS links to the same host/room refer to one history item.
+    url.setHost(url.host().toLower());
+    if ((url.scheme() == "http" && url.port() == 80) || (url.scheme() == "https" && url.port() == 443))
+        url.setPort(-1);
+    url.setScheme("https");
     url.setQuery(QString());
     url.setFragment(QString());
     QString path = url.path();
@@ -90,7 +115,7 @@ void RoomHistory::update(const QString &server, const QString &room, bool visite
         if (current.value("key").toString() == id) { entry = current; entries.removeAt(i); }
     }
     entry[QStringLiteral("key")] = id;
-    entry[QStringLiteral("server")] = id.section('\n', 0, 0);
+    entry[QStringLiteral("server")] = server.trimmed();
     entry[QStringLiteral("room")] = room.trimmed();
     if (visited) entry[QStringLiteral("visited")] = qMax(QDateTime::currentMSecsSinceEpoch(), latest + 1);
     else {

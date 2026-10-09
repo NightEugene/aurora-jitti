@@ -92,11 +92,12 @@ int main(int argc, char *argv[])
         const QString server="https://example.org";
         for(int i=0;i<8;++i) history.visit(server,QString::number(i));
         for(int i=0;i<8;++i) history.toggleFavorite(server,QString::number(i));
+        for(int i=8;i<13;++i) history.visit(server,QString::number(i));
         int favorites=0,recent=0;
         for(const auto &value:history.rooms()) {
             auto entry=value.toMap();
             favorites+=entry.value("favorite").toBool();
-            recent+=entry.value("visited").toLongLong()>0;
+            recent+=!entry.value("favorite").toBool() && entry.value("visited").toLongLong()>0;
         }
         if(favorites!=5 || recent!=5 || history.isFavorite(server,"0") || !history.isFavorite(server,"7")) return 2;
         history.visit(server,"7");
@@ -110,10 +111,22 @@ int main(int argc, char *argv[])
         if(RoomHistory(reopened).rooms()!=history.rooms()) return 4;
         // Existing oversized history is bounded on load, too.
         QVariantList legacy;
-        for(int i=0;i<20;++i) legacy.append(QVariantMap{{"key",QString::number(i)},{"room",QString::number(i)},{"favorite",true},{"visited",i+1}});
+        for(int i=0;i<20;++i) legacy.append(QVariantMap{{"server",server},{"key",QString::number(i)},{"room",QString::number(i)},{"favorite",true},{"visited",i+1}});
         settings.setValue("rooms/history",legacy);
         RoomHistory migrated(settings);
-        if(migrated.rooms().size()!=5 || settings.value("rooms/history").toList().size()!=5) return 5;
+        if(migrated.rooms().size()!=10 || settings.value("rooms/history").toList().size()!=10) return 5;
+        settings.setValue("rooms/history", QVariantList{
+            QVariantMap{{"server","http://EXAMPLE.org:80/"},{"room","Eee"},{"favorite",true},{"favoriteAt",10},{"visited",10}},
+            QVariantMap{{"server","https://example.org:443"},{"room","eee"},{"visited",20}},
+            QVariantMap{{"server","https://other.org"},{"room","Eee"},{"visited",30}}});
+        RoomHistory deduplicated(settings);
+        if (deduplicated.rooms().size()!=2 || !deduplicated.isFavorite(server,"EEE")) return 7;
+        deduplicated.visit("http://example.org", "Eee");
+        if (deduplicated.rooms().size()!=2 || !deduplicated.isFavorite(server,"Eee")) return 8;
+        deduplicated.toggleFavorite("https://example.org/", "Eee");
+        if (deduplicated.isFavorite(server,"Eee") || deduplicated.rooms().size()!=2) return 9;
+        deduplicated.remove("https://example.org:443", "Eee");
+        if (deduplicated.rooms().size()!=1) return 10;
         qInfo()<<"ROOM_HISTORY_OK";
         return 0;
     }
