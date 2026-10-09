@@ -506,7 +506,7 @@ ApplicationWindow {
                     Item {
                         width: parent.width
                         height: Math.max(210*page.u, entry.height - joinForm.height)
-                        Text { anchors.top: parent.top; anchors.topMargin: 24*page.u; anchors.horizontalCenter: parent.horizontalCenter; text: "Джитти"; color: "#b8bdc8"; font.pixelSize: 24*page.u; font.weight: Font.Light }
+                        Text { anchors.top: parent.top; anchors.topMargin: 24*page.u; anchors.horizontalCenter: parent.horizontalCenter; text: "Джитти " + Qt.application.version; color: "#b8bdc8"; font.pixelSize: 24*page.u; font.weight: Font.Light }
                         Avatar { width: 156*page.u; height: width; anchors.centerIn: parent; name: appController.savedName; visible: !entryPreview.visible }
                         Image {
                             id: entryPreview; anchors.fill: parent; anchors.margins: 12*page.u
