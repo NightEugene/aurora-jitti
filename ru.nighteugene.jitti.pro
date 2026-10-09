@@ -64,7 +64,7 @@ icon86.files = icons/86x86/apps/ru.nighteugene.jitti.png
 INSTALLS += desktop icon172 icon128 icon108 icon86
 
 coverIcons.path = /usr/share/$${TARGET}/icons
-coverIcons.files = assets/icons/cover-video-on.svg assets/icons/cover-video-off.svg
+coverIcons.files = assets/icons/cover-video-on.svg assets/icons/cover-video-off.svg assets/icons/cover-mic.svg assets/icons/cover-mute.svg assets/icons/cover-cancel.svg assets/icons/cover-play.svg
 INSTALLS += coverIcons
 
 reactionLicenses.path = /usr/share/$${TARGET}/licenses/reactions

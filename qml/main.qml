@@ -12,6 +12,11 @@ ApplicationWindow {
     cover: Component {
         CoverBackground {
             id: conferenceCover
+            transparent: false
+            palette.colorScheme: Theme.LightOnDark
+            palette.primaryColor: "white"
+            palette.secondaryColor: "#a9b0bd"
+            Rectangle { anchors.fill: parent; color: "#101216" }
             Item {
                 id: coverContent
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom }
@@ -22,13 +27,13 @@ ApplicationWindow {
                 anchors.centerIn: parent
                 width: parent.width
                 spacing: Theme.paddingSmall
-                Label { width: parent.width; text: rootWindow.conferencePage ? rootWindow.conferencePage.coverRoom : ""; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.Wrap; maximumLineCount: 3; truncationMode: TruncationMode.Fade; visible: text.length > 0 }
-                Label { width: parent.width; text: appController.inRoom ? qsTr("В конференции") : appController.busy ? qsTr("Подключение…") : qsTr("Не подключено"); horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: Theme.fontSizeExtraSmall; wrapMode: Text.Wrap }
+                Label { palette.colorScheme: conferenceCover.palette.colorScheme; palette.primaryColor: conferenceCover.palette.primaryColor; palette.secondaryColor: conferenceCover.palette.secondaryColor; color: "white"; width: parent.width; text: rootWindow.conferencePage ? rootWindow.conferencePage.coverRoom : ""; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.Wrap; maximumLineCount: 3; truncationMode: TruncationMode.Fade; visible: text.length > 0 }
+                Label { palette.colorScheme: conferenceCover.palette.colorScheme; palette.primaryColor: conferenceCover.palette.primaryColor; palette.secondaryColor: conferenceCover.palette.secondaryColor; color: "#a9b0bd"; width: parent.width; text: appController.inRoom ? qsTr("В конференции") : appController.busy ? qsTr("Подключение…") : qsTr("Не подключено"); horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: Theme.fontSizeExtraSmall; wrapMode: Text.Wrap }
             }
             }
             CoverActionList {
                 CoverAction {
-                    iconSource: appController.microphoneEnabled ? "image://theme/icon-cover-mic" : "image://theme/icon-cover-mute"
+                    iconSource: appController.microphoneEnabled ? "file:///usr/share/ru.nighteugene.jitti/icons/cover-mic.svg" : "file:///usr/share/ru.nighteugene.jitti/icons/cover-mute.svg"
                     onTriggered: { if (appController.microphoneControlReady) appController.toggleMicrophone() }
                 }
                 CoverAction {
@@ -36,7 +41,7 @@ ApplicationWindow {
                     onTriggered: { if (appController.cameraControlReady) appController.toggleCamera() }
                 }
                 CoverAction {
-                    iconSource: appController.inRoom || appController.busy ? "image://theme/icon-cover-cancel" : "image://theme/icon-cover-play"
+                    iconSource: appController.inRoom || appController.busy ? "file:///usr/share/ru.nighteugene.jitti/icons/cover-cancel.svg" : "file:///usr/share/ru.nighteugene.jitti/icons/cover-play.svg"
                     onTriggered: {
                         if (appController.inRoom) appController.leaveRoom()
                         else if (appController.busy) appController.cancel()
@@ -64,6 +69,9 @@ ApplicationWindow {
     initialPage: Component {
         Page {
             id: page
+            palette.colorScheme: Theme.LightOnDark
+            palette.primaryColor: "white"
+            palette.secondaryColor: "#a9b0bd"
             objectName: "conferencePage"
             allowedOrientations: Orientation.All
             property real u: Math.min(width, height) / 540
@@ -262,7 +270,7 @@ ApplicationWindow {
                 anchors.top: parent.top; width: parent.width
                 visible: appController.inRoom && page.controlsVisible
                 height: visible ? appBar.height : 0
-                Aurora.AppBar {
+                Aurora.AppBar { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                     id: appBar
                     width: parent.width
                     headerText: appController.inRoom ? roomField.text : "Джитти"
@@ -281,7 +289,7 @@ ApplicationWindow {
                         }
                     }
                     Aurora.AppBarSpacer {}
-                    Aurora.AppBarButton {
+                    Aurora.AppBarButton { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                         id: peopleButton
                         icon.source: "image://theme/icon-splus-people"
                         text: appController.participantDetails.length.toString()
@@ -289,14 +297,14 @@ ApplicationWindow {
                         color: "white"
                         onClicked: page.togglePanel("participants")
                     }
-                    Aurora.AppBarButton {
+                    Aurora.AppBarButton { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                         icon.source: "image://theme/icon-splus-more"
                         Accessible.name: qsTr("Меню")
                         onClicked: conferenceMenu.open()
                         Aurora.PopupMenu {
                             id: conferenceMenu
-                            Aurora.PopupMenuItem { text: qsTr("Настройки"); icon.source: "image://theme/icon-m-setting-alt"; onClicked: { conferenceMenu.close(); page.togglePanel("settings") } }
-                            Aurora.PopupMenuItem { text: qsTr("Профиль"); icon.source: "image://theme/icon-m-person"; onClicked: { conferenceMenu.close(); page.togglePanel("profile") } }
+                            Aurora.PopupMenuItem { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; text: qsTr("Настройки"); icon.source: "image://theme/icon-m-setting-alt"; onClicked: { conferenceMenu.close(); page.togglePanel("settings") } }
+                            Aurora.PopupMenuItem { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; text: qsTr("Профиль"); icon.source: "image://theme/icon-m-person"; onClicked: { conferenceMenu.close(); page.togglePanel("profile") } }
                         }
                     }
 
@@ -322,13 +330,13 @@ ApplicationWindow {
                     anchors.fill: parent; anchors.margins: 8*page.u; contentHeight: deviceContent.height; clip: true
                     Column {
                         id: deviceContent; width: parent.width; spacing: 8*page.u
-                        TextField {
+                        TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                             id: serverField; width: parent.width
                             visible: page.panel === "settings" && !appController.inRoom
                             label: qsTr("Сервер"); text: appController.savedServer
                             inputMethodHints: Qt.ImhUrlCharactersOnly; enabled: !appController.busy
                         }
-                        TextField {
+                        TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                             id: profileNameField; width: parent.width; visible: page.panel === "profile"
                             property bool nameEditing: false
                             function finishNameEditing() {
@@ -348,7 +356,7 @@ ApplicationWindow {
                             EnterKey.onClicked: { page.panel=""; Qt.inputMethod.hide() }
                         }
                         Text { width: parent.width; visible: page.panel === "profile" && appController.inRoom; text: qsTr("Имя обновляется для всех участников конференции"); color: "#a9b0bd"; wrapMode: Text.Wrap; font.pixelSize: 16*page.u }
-                        TextSwitch {
+                        TextSwitch { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                             width: parent.width; visible: page.panel === "settings"; text: qsTr("Звуки событий")
                             checked: appController.notificationSoundsEnabled; automaticCheck: false
                             onClicked: appController.notificationSoundsEnabled = !appController.notificationSoundsEnabled
@@ -379,13 +387,13 @@ ApplicationWindow {
                                 }
                             }
                         }
-                        ComboBox {
+                        ComboBox { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                             id: cameraChoice; width: parent.width; visible: page.panel === "settings"; label: qsTr("Камера")
                             currentIndex: appController.cameraIndex; enabled: !appController.busy && (!appController.inRoom || appController.cameraControlReady)
                             menu: ContextMenu { Repeater { model: appController.cameraNames; MenuItem { text: modelData } } }
                             onCurrentIndexChanged: appController.setCameraIndex(currentIndex)
                         }
-                        ComboBox {
+                        ComboBox { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                             id: microphoneChoice; width: parent.width; visible: page.panel === "settings"; label: qsTr("Микрофон")
                             currentIndex: audioInputs.currentIndex; enabled: !appController.busy && (!appController.inRoom || appController.microphoneControlReady)
                             menu: ContextMenu { Repeater { model: audioInputs.inputs; MenuItem { text: modelData.name; onClicked: audioInputs.select(index) } } }
@@ -459,7 +467,7 @@ ApplicationWindow {
                             id: form
                             x: 24*page.u; y: 18*page.u; width: parent.width - 48*page.u; spacing: 12*page.u
                             Text { width: parent.width; text: qsTr("Присоединиться к встрече"); color: "white"; font.pixelSize: 24*page.u; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter }
-                            TextField {
+                            TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                                 id: roomField; width: parent.width; label: qsTr("Комната"); placeholderText: qsTr("Название комнаты")
                                 text: appController.savedRoom; enabled: !appController.busy
                                 onTextChanged: if (text.trim().length) errorHighlight = false
@@ -558,7 +566,7 @@ ApplicationWindow {
                                     }
                                 }
                             }
-                            TextField {
+                            TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                                 id: nameField; width: parent.width; label: qsTr("Ваше имя"); placeholderText: qsTr("Отображаемое имя")
                                 property bool nameEditing: false
                                 function finishNameEditing() {
@@ -576,12 +584,12 @@ ApplicationWindow {
                                 EnterKey.iconSource: "image://theme/icon-m-enter-accept"
                                 EnterKey.onClicked: joinButton.join()
                             }
-                            TextSwitch {
+                            TextSwitch { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                                 id: accountLogin; width: parent.width
                                 visible: true
                                 text: qsTr("Войти по логину и паролю"); enabled: !appController.busy || appController.waitingForOrganizer
                             }
-                            TextField {
+                            TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                                 id: accountName; width: parent.width
                                 visible: accountLogin.checked
                                 label: qsTr("Логин"); placeholderText: qsTr("Логин или user@domain")
@@ -638,7 +646,7 @@ ApplicationWindow {
                                 CallButton { width: 64*page.u; height: width; iconSize: 22*page.u; icon: "settings"; label: qsTr("Настройки"); active: page.panel === "settings"; enabled: !appController.busy; onClicked: page.togglePanel("settings"); onHeld: page.togglePanel("settings") }
 
                             }
-                            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: appController.busy; text: qsTr("Отменить"); onClicked: appController.cancel() }
+                            Button { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; anchors.horizontalCenter: parent.horizontalCenter; visible: appController.busy; text: qsTr("Отменить"); onClicked: appController.cancel() }
                         }
                     }
                 }
@@ -850,20 +858,20 @@ ApplicationWindow {
                         VerticalScrollDecorator {}
                         Column {
                             id: pollColumn; x: 16*page.u; y: 16*page.u; width: parent.width - 32*page.u; spacing: 16*page.u
-                            Button { width: parent.width; text: page.creatingPoll ? qsTr("Отменить создание") : qsTr("Новый опрос"); onClicked: { page.creatingPoll = !page.creatingPoll; Qt.inputMethod.hide() } }
+                            Button { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; width: parent.width; text: page.creatingPoll ? qsTr("Отменить создание") : qsTr("Новый опрос"); onClicked: { page.creatingPoll = !page.creatingPoll; Qt.inputMethod.hide() } }
                             Column {
                                 width: parent.width; visible: page.creatingPoll; spacing: 8*page.u
-                                TextField { id: pollQuestion; width: parent.width; label: qsTr("Вопрос"); placeholderText: qsTr("Что обсудим?"); maximumLength: 500 }
+                                TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; id: pollQuestion; width: parent.width; label: qsTr("Вопрос"); placeholderText: qsTr("Что обсудим?"); maximumLength: 500 }
                                 Repeater {
                                     id: pollOptions; model: page.pollOptionCount
-                                    delegate: TextField { width: pollColumn.width; label: qsTr("Вариант %1").arg(index+1); maximumLength: 200 }
+                                    delegate: TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; width: pollColumn.width; label: qsTr("Вариант %1").arg(index+1); maximumLength: 200 }
                                 }
                                 Row {
                                     width: parent.width; spacing: 8*page.u
-                                    Button { width: (parent.width-8*page.u)/2; text: qsTr("Добавить"); enabled: page.pollOptionCount < 32; onClicked: page.pollOptionCount++ }
-                                    Button { width: (parent.width-8*page.u)/2; text: qsTr("Убрать"); enabled: page.pollOptionCount > 2; onClicked: page.pollOptionCount-- }
+                                    Button { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; width: (parent.width-8*page.u)/2; text: qsTr("Добавить"); enabled: page.pollOptionCount < 32; onClicked: page.pollOptionCount++ }
+                                    Button { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor; width: (parent.width-8*page.u)/2; text: qsTr("Убрать"); enabled: page.pollOptionCount > 2; onClicked: page.pollOptionCount-- }
                                 }
-                                Button {
+                                Button { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                                     width: parent.width; text: qsTr("Опубликовать опрос")
                                     onClicked: {
                                         var answers = []
@@ -899,7 +907,7 @@ ApplicationWindow {
                                             }
                                         }
                                         Text { text: qsTr("Проголосовало: %1").arg(pollCard.pollData.voterCount); color: "#a9b0bd"; font.pixelSize: 15*page.u }
-                                        Button {
+                                        Button { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                                             width: parent.width; text: pollCard.pollData.voted ? qsTr("Изменить голос") : qsTr("Голосовать")
                                             enabled: pollCard.pollData.voted || pollCard.selection.some(function(value) { return value })
                                             onClicked: {
@@ -916,7 +924,7 @@ ApplicationWindow {
                     }
                     Rectangle {
                         id: composer; visible: page.chatTab === "chat"; anchors.bottom: parent.bottom; width: parent.width; height: chatInput.height; color: "#272e39"
-                        TextField {
+                        TextField { palette.colorScheme: page.palette.colorScheme; palette.primaryColor: page.palette.primaryColor; palette.secondaryColor: page.palette.secondaryColor;
                             id: chatInput; width: parent.width - 96*page.u; placeholderText: qsTr("Сообщение…"); label: ""; maximumLength: 4000
                             function send() {
                                 if (!text.trim().length) return
