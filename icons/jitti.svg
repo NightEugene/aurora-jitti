@@ -4,7 +4,7 @@
       <stop stop-color="#2edbd6"/><stop offset="1" stop-color="#15b8b2"/>
     </linearGradient>
     <linearGradient id="symbol" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#17363e"/><stop offset="1" stop-color="#102a34"/>
+      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/>
     </linearGradient>
   </defs>
   <rect width="256" height="256" fill="url(#background)"/>

@@ -1,7 +1,7 @@
 Name:       ru.nighteugene.jitti
 Summary:    Джитти — неофициальный клиент Jitsi Meet для ОС Аврора
 Version:    1.0.0
-Release:    27
+Release:    28
 License:    BSD-3-Clause AND Apache-2.0
 Packager:   nighteugene <nighteugene@ya.ru>
 Group:      Applications/Internet
