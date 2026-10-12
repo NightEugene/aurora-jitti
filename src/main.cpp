@@ -1,4 +1,5 @@
 #include "meetinglink.h"
+#include "persistentlog.h"
 #include "persistentsettings.h"
 #include <RuntimeManager/RuntimeDispatcher>
 #include <QJsonObject>
@@ -64,6 +65,12 @@ public:
 
 int main(int argc, char *argv[])
 {
+    if (argc == 2 && std::strcmp(argv[1], "--verify-log-storage") == 0) {
+        QCoreApplication app(argc, argv);
+        const bool ok = PersistentLog::verifyStorage();
+        std::fprintf(stdout, "Persistent log: %s\n", ok ? "OK" : "FAILED");
+        return ok ? 0 : 2;
+    }
     if (argc == 2 && std::strcmp(argv[1], "--verify-server-config") == 0) {
         QCoreApplication app(argc, argv);
         ServerConfig config;
@@ -406,9 +413,11 @@ int main(int argc, char *argv[])
     if (qgetenv("AURORA_APP_INSTANCE_ID").isEmpty()) qputenv("AURORA_APP_INSTANCE_ID", "ru.nighteugene.jitti");
     QGuiApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("jitti"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.1.1"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.1.2"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Джитти"));
     QCoreApplication::setOrganizationName(QStringLiteral("ru.nighteugene"));
+
+    PersistentLog::install();
 
     if (argc == 2 && std::strcmp(argv[1], "--verify-reactions") == 0) {
         QQuickView reactionView;

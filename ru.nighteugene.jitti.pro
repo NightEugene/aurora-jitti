@@ -6,6 +6,7 @@ PKGCONFIG += runtime-manager-qt5 libpulse libwebrtc streamcamera streamcamera-qt
 
 SOURCES += \
     src/main.cpp \
+    src/persistentlog.cpp \
     src/persistentsettings.cpp \
     src/audioinputcontroller.cpp \
     src/roomprotocolprobe.cpp \
@@ -24,6 +25,7 @@ SOURCES += \
 
 HEADERS += \
     src/meetinglink.h \
+    src/persistentlog.h \
     src/keyboardgesture.h \
     src/notificationsounds.h \
     src/persistentsettings.h \
