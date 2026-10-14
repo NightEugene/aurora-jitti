@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>qml/main.qml</file>
+        <file>qml/js/ChatLinks.js</file>
         <file>assets/icons/overview.svg</file>
         <file>assets/icons/cover-video-on.svg</file>
         <file>assets/icons/cover-video-off.svg</file>

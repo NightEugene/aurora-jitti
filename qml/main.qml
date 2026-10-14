@@ -5,6 +5,7 @@ import Nemo.KeepAlive 1.2
 import Sailfish.Silica 1.0
 import Aurora.Controls 1.0 as Aurora
 import "components"
+import "js/ChatLinks.js" as ChatLinks
 
 ApplicationWindow {
     id: rootWindow
@@ -957,7 +958,16 @@ ApplicationWindow {
                                 Column {
                                     id: messageColumn; x: 12*page.u; y: 11*page.u; width: parent.width-24*page.u; spacing: 6*page.u
                                     Text { width: parent.width; text: modelData.name + " · " + modelData.time; color: "#b3cced"; font.pixelSize: 13*page.u; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                    Text { width: parent.width; text: modelData.text; color: "white"; font.pixelSize: 18*page.u; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+                                    Text {
+                                        width: parent.width
+                                        text: ChatLinks.format(modelData.text)
+                                        color: "white"; linkColor: "#7cc6ff"
+                                        font.pixelSize: 18*page.u; wrapMode: Text.Wrap
+                                        textFormat: Text.StyledText
+                                        onLinkActivated: {
+                                            if (!Qt.openUrlExternally(link)) page.notify(qsTr("Не удалось открыть ссылку"))
+                                        }
+                                    }
                                 }
                             }
                         }

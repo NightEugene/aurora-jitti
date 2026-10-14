@@ -18,6 +18,7 @@
 #include <QDomDocument>
 #include <QFile>
 #include <QGuiApplication>
+#include <QJSEngine>
 #include <QScreen>
 #include <QQuickView>
 #include <QQmlContext>
@@ -65,6 +66,26 @@ public:
 
 int main(int argc, char *argv[])
 {
+    if (argc == 2 && std::strcmp(argv[1], "--verify-chat-links") == 0) {
+        QCoreApplication app(argc, argv);
+        QFile script(QStringLiteral(":/qml/js/ChatLinks.js"));
+        if (!script.open(QIODevice::ReadOnly)) return 2;
+        QString source = QString::fromUtf8(script.readAll());
+        source.remove(QStringLiteral(".pragma library"));
+        QJSEngine engine;
+        if (engine.evaluate(source).isError()) return 2;
+        QJSValue formatter = engine.globalObject().property(QStringLiteral("format"));
+        auto format = [&](const QString &text) { return formatter.call({QJSValue(text)}).toString(); };
+        const bool ok = format(QStringLiteral("Привет <b>&\nмир")) == QStringLiteral("Привет &lt;b&gt;&amp;<br/>мир")
+            && format(QStringLiteral("https://example.org/?a=1&b=2.")) == QStringLiteral("<a href=\"https://example.org/?a=1&amp;b=2\">https://example.org/?a=1&amp;b=2</a>.")
+            && format(QStringLiteral("(www.example.org/test)")) == QStringLiteral("(<a href=\"https://www.example.org/test\">www.example.org/test</a>)")
+            && format(QStringLiteral("https://example.org/A_(B)")) == QStringLiteral("<a href=\"https://example.org/A_(B)\">https://example.org/A_(B)</a>")
+            && !format(QStringLiteral("javascript:alert(1) file:///etc/passwd")).contains(QStringLiteral("<a "))
+            && !format(QStringLiteral("<img src=x onerror=alert(1)>" )).contains(QStringLiteral("<img"))
+            && format(QStringLiteral("https://a.example http://b.example")).count(QStringLiteral("<a ")) == 2;
+        std::fprintf(stdout, "Chat links: %s\n", ok ? "OK" : "FAILED");
+        return ok ? 0 : 2;
+    }
     if (argc == 2 && std::strcmp(argv[1], "--verify-log-storage") == 0) {
         QCoreApplication app(argc, argv);
         const bool ok = PersistentLog::verifyStorage();
@@ -413,7 +434,7 @@ int main(int argc, char *argv[])
     if (qgetenv("AURORA_APP_INSTANCE_ID").isEmpty()) qputenv("AURORA_APP_INSTANCE_ID", "ru.nighteugene.jitti");
     QGuiApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("jitti"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.1.2"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.1.3"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Джитти"));
     QCoreApplication::setOrganizationName(QStringLiteral("ru.nighteugene"));
 
